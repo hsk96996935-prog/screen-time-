@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>0000~9999 시뮬레이터</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+        Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      max-width: 480px;
+      margin: 1rem auto;
+      padding: 1rem;
+      background: #f9f9f9;
+      color: #222;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      font-family: monospace;
+      text-align: center;
+      margin: 1rem 0;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    button {
+      flex: 1;
+      padding: 0.75rem;
+      margin: 0 0.5rem;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #007aff;
+      color: white;
+      transition: background 0.3s ease;
+    }
+    button:disabled {
+      background: #999;
+      cursor: default;
+    }
+    label {
+      display: block;
+      margin: 0.5rem 0 0.2rem;
+      font-weight: 600;
+    }
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    .log {
+      height: 200px;
+      background: white;
+      border: 1px solid #ccc;
+      overflow-y: scroll;
+      padding: 0.5rem;
+      font-family: monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+    .footer {
+      font-size: 0.8rem;
+      color: #666;
+      text-align: center;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>0000~9999 순차 입력 시뮬레이터</h1>
+
+  <label for="targetInput">목표 코드 (선택, 예: 0427)</label>
+  <input type="text" id="targetInput" pattern="\\d{4}" maxlength="4" placeholder="4자리 숫자 입력" />
+
+  <label for="intervalInput">입력 간격 (초)</label>
+  <input type="number" id="intervalInput" min="0.01" max="2" step="0.01" value="0.05" />
+
+  <div class="display" id="currentCode">0000</div>
+
+  <div class="controls">
+    <button id="startBtn">시작</button>
+    <button id="stopBtn" disabled>중지</button>
+    <button id="resetBtn">리셋</button>
+  </div>
+
+  <div class="log" id="logArea"></div>
+
+  <div class="footer">※ 교육용 시뮬레이터입니다. 실제 비밀번호 크래킹 용도로 사용 금지!</div>
+
+<script>
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const currentCodeEl = document.getElementById('currentCode');
+  const logArea = document.getElementById('logArea');
+  const targetInput = document.getElementById('targetInput');
+  const intervalInput = document.getElementById('intervalInput');
+
+  let running = false;
+  let attempts = 0;
+  let currentNum = 0;
+  let timerId = null;
+
+  function log(msg) {
+    logArea.textContent = msg + '\\n' + logArea.textContent;
+    if (logArea.textContent.length > 10000) {
+      logArea.textContent = logArea.textContent.slice(0, 10000);
+    }
+  }
+
+  function formatCode(num) {
+    return num.toString().padStart(4, '0');
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    attempts = 0;
+    currentNum = 0;
+    log('=== 시뮬레이션 시작 ===');
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    targetInput.disabled = true;
+    intervalInput.disabled = true;
+
+    timerId = setInterval(() => {
+      if (!running) return;
+
+      const code = formatCode(currentNum);
+      currentCodeEl.textContent = code;
+      log(`시도: ${code}`);
+      attempts++;
+
+      if (targetInput.value === code) {
+        log(`✅ 목표 발견: ${code}`);
+        stop();
+        return;
+      }
+
+      currentNum++;
+      if (currentNum > 9999) {
+        log('=== 시뮬레이션 종료: 모든 코드 시도 완료 ===');
+        stop();
+      }
+    }, intervalInput.value * 1000);
+  }
+
+  function stop() {
+    running = false;
+    clearInterval(timerId);
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    targetInput.disabled = false;
+    intervalInput.disabled = false;
+    log('--- 중지됨 ---');
+  }
+
+  function reset() {
+    stop();
+    currentNum = 0;
+    attempts = 0;
+    currentCodeEl.textContent = '0000';
+    logArea.textContent = '';
+  }
+
+  startBtn.addEventListener('click', start);
+  stopBtn.addEventListener('click', stop);
+  resetBtn.addEventListener('click', reset);
+</script>
+</body>
+</html>
